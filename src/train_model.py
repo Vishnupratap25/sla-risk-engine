@@ -5,7 +5,7 @@ import pandas as pd
 
 from datetime import datetime
 from sklearn.preprocessing import LabelEncoder
-from sklearn.metrics import classification_report, accuracy_score, f1_score
+from sklearn.metrics import classification_report, accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 from xgboost import XGBClassifier
 
 from data_preprocessing import load_data, clean_target, drop_irrelevant_columns
@@ -212,6 +212,29 @@ def main():
     print(classification_report(y_test, test_preds))
     print("Test Accuracy:",
           accuracy_score(y_test, test_preds))
+
+    # -------------------------------------------------
+    # NEW ADDITION → SAVE MODEL METRICS
+    # -------------------------------------------------
+
+    precision = precision_score(y_test, test_preds)
+    recall = recall_score(y_test, test_preds)
+    f1 = f1_score(y_test, test_preds)
+    accuracy = accuracy_score(y_test, test_preds)
+    roc_auc = roc_auc_score(y_test, test_probs)
+
+    metrics = {
+        "accuracy": accuracy,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "roc_auc": roc_auc
+    }
+
+    joblib.dump(metrics, "models/model_metrics.pkl")
+
+    print("\n📊 Model Metrics Saved:")
+    print(metrics)
 
     # -------------------------------------------------
     # Save Model + Threshold
